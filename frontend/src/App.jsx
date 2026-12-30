@@ -1,0 +1,39 @@
+import { Navigate, Route, Routes } from 'react-router-dom';
+import { DashboardLayout } from './components/layout/DashboardLayout';
+import { GuestRoute, ProtectedRoute } from './routes/ProtectedRoute';
+import { CustomerHomePlaceholder } from './pages/CustomerHomePlaceholder';
+import { NotFoundPage, UnauthorizedPage } from './pages/MessagePage';
+import { LoginPage } from './pages/auth/LoginPage';
+import { VendorDashboard } from './pages/vendor/VendorDashboard';
+import { AdminDashboard } from './pages/admin/AdminDashboard';
+
+// The map of the app: which address shows which page, and who may open it.
+export const App = () => (
+  <Routes>
+    <Route path="/" element={<CustomerHomePlaceholder />} />
+
+    {/* Only for people who are NOT signed in */}
+    <Route element={<GuestRoute />}>
+      <Route path="/login" element={<LoginPage />} />
+    </Route>
+
+    {/* Vendors only (task 5): approved vendors, inside the dashboard layout */}
+    <Route element={<ProtectedRoute roles={['vendor']} />}>
+      <Route element={<DashboardLayout />}>
+        <Route path="/vendor" element={<Navigate to="/vendor/dashboard" replace />} />
+        <Route path="/vendor/dashboard" element={<VendorDashboard />} />
+      </Route>
+    </Route>
+
+    {/* Admins only */}
+    <Route element={<ProtectedRoute roles={['admin']} />}>
+      <Route element={<DashboardLayout />}>
+        <Route path="/admin" element={<Navigate to="/admin/dashboard" replace />} />
+        <Route path="/admin/dashboard" element={<AdminDashboard />} />
+      </Route>
+    </Route>
+
+    <Route path="/unauthorized" element={<UnauthorizedPage />} />
+    <Route path="*" element={<NotFoundPage />} />
+  </Routes>
+);
