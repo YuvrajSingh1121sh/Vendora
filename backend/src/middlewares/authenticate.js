@@ -11,7 +11,7 @@ const authenticate = async (req, res, next) => {
             });
         }
 
-        const token = authHeader.split(' ')[1];
+        const token = authHeader.slice(7).trim();
 
         if (!token) {
             return res.status(401).json({
@@ -25,6 +25,19 @@ const authenticate = async (req, res, next) => {
         }
 
         const decoded = jwt.verify(token, process.env.JWT_SECRET);
+
+        // Validate the token payload before querying MongoDB.
+        if (
+            !decoded ||
+            typeof decoded !== 'object' ||
+            typeof decoded.id !== 'string' ||
+            !/^[a-fA-F0-9]{24}$/.test(decoded.id)
+        ) {
+            return res.status(401).json({
+                success: false,
+                message: 'Invalid authentication token payload',
+            });
+        }
 
         const user = await User.findById(decoded.id);
 
@@ -64,7 +77,8 @@ const authenticate = async (req, res, next) => {
     } catch (error) {
         if (
             error.name === 'JsonWebTokenError' ||
-            error.name === 'TokenExpiredError'
+            error.name === 'TokenExpiredError' ||
+            error.name === 'NotBeforeError'
         ) {
             return res.status(401).json({
                 success: false,
