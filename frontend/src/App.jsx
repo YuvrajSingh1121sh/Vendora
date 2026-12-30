@@ -4,6 +4,8 @@ import { GuestRoute, ProtectedRoute } from './routes/ProtectedRoute';
 import { CustomerHomePlaceholder } from './pages/CustomerHomePlaceholder';
 import { NotFoundPage, UnauthorizedPage } from './pages/MessagePage';
 import { LoginPage } from './pages/auth/LoginPage';
+import { VendorRegisterPage } from './pages/auth/VendorRegisterPage';
+import { VendorStatusPage } from './pages/auth/VendorStatusPage';
 import { VendorDashboard } from './pages/vendor/VendorDashboard';
 import { AdminDashboard } from './pages/admin/AdminDashboard';
 
@@ -15,7 +17,9 @@ export const App = () => (
     {/* Only for people who are NOT signed in */}
     <Route element={<GuestRoute />}>
       <Route path="/login" element={<LoginPage />} />
+      <Route path="/vendor/register" element={<VendorRegisterPage />} />
     </Route>
+    <Route path="/vendor/status" element={<VendorStatusPage />} />
 
     {/* Vendors only (task 5): approved vendors, inside the dashboard layout */}
     <Route element={<ProtectedRoute roles={['vendor']} />}>
