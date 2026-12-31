@@ -9,6 +9,7 @@ import { VendorStatusPage } from './pages/auth/VendorStatusPage';
 import { VendorDashboard } from './pages/vendor/VendorDashboard';
 import { ProductListPage } from './pages/vendor/ProductListPage';
 import { ProductFormPage } from './pages/vendor/ProductFormPage';
+import { VendorOrdersPage } from './pages/vendor/VendorOrdersPage';
 import { AdminDashboard } from './pages/admin/AdminDashboard';
 
 // The map of the app: which address shows which page, and who may open it.
@@ -31,6 +32,7 @@ export const App = () => (
         <Route path="/vendor/products" element={<ProductListPage />} />
         <Route path="/vendor/products/new" element={<ProductFormPage />} />
         <Route path="/vendor/products/:id/edit" element={<ProductFormPage />} />
+        <Route path="/vendor/orders" element={<VendorOrdersPage />} />
       </Route>
     </Route>
 
