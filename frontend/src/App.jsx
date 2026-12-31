@@ -7,6 +7,8 @@ import { LoginPage } from './pages/auth/LoginPage';
 import { VendorRegisterPage } from './pages/auth/VendorRegisterPage';
 import { VendorStatusPage } from './pages/auth/VendorStatusPage';
 import { VendorDashboard } from './pages/vendor/VendorDashboard';
+import { ProductListPage } from './pages/vendor/ProductListPage';
+import { ProductFormPage } from './pages/vendor/ProductFormPage';
 import { AdminDashboard } from './pages/admin/AdminDashboard';
 
 // The map of the app: which address shows which page, and who may open it.
@@ -26,6 +28,9 @@ export const App = () => (
       <Route element={<DashboardLayout />}>
         <Route path="/vendor" element={<Navigate to="/vendor/dashboard" replace />} />
         <Route path="/vendor/dashboard" element={<VendorDashboard />} />
+        <Route path="/vendor/products" element={<ProductListPage />} />
+        <Route path="/vendor/products/new" element={<ProductFormPage />} />
+        <Route path="/vendor/products/:id/edit" element={<ProductFormPage />} />
       </Route>
     </Route>
 

@@ -2,6 +2,7 @@
 export const NAVIGATION = {
   vendor: [
     { to: '/vendor/dashboard', label: 'Dashboard', icon: 'home' },
+    { to: '/vendor/products', label: 'Products', icon: 'box' },
   ],
   admin: [
     { to: '/admin/dashboard', label: 'Dashboard', icon: 'home' },
