@@ -11,6 +11,10 @@ import { ProductListPage } from './pages/vendor/ProductListPage';
 import { ProductFormPage } from './pages/vendor/ProductFormPage';
 import { VendorOrdersPage } from './pages/vendor/VendorOrdersPage';
 import { AdminDashboard } from './pages/admin/AdminDashboard';
+import { VendorsPage } from './pages/admin/VendorsPage';
+import { ProductsPage } from './pages/admin/ProductsPage';
+import { CustomersPage } from './pages/admin/CustomersPage';
+import { CategoriesPage } from './pages/admin/CategoriesPage';
 
 // The map of the app: which address shows which page, and who may open it.
 export const App = () => (
@@ -41,6 +45,10 @@ export const App = () => (
       <Route element={<DashboardLayout />}>
         <Route path="/admin" element={<Navigate to="/admin/dashboard" replace />} />
         <Route path="/admin/dashboard" element={<AdminDashboard />} />
+        <Route path="/admin/vendors" element={<VendorsPage />} />
+        <Route path="/admin/products" element={<ProductsPage />} />
+        <Route path="/admin/customers" element={<CustomersPage />} />
+        <Route path="/admin/categories" element={<CategoriesPage />} />
       </Route>
     </Route>
 

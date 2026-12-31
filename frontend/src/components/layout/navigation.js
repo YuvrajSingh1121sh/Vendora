@@ -7,5 +7,9 @@ export const NAVIGATION = {
   ],
   admin: [
     { to: '/admin/dashboard', label: 'Dashboard', icon: 'home' },
+    { to: '/admin/vendors', label: 'Vendors', icon: 'store' },
+    { to: '/admin/products', label: 'Products', icon: 'box' },
+    { to: '/admin/customers', label: 'Customers', icon: 'users' },
+    { to: '/admin/categories', label: 'Categories', icon: 'tag' },
   ],
 };
