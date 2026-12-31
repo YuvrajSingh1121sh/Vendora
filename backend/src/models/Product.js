@@ -52,7 +52,6 @@ const productSchema = new mongoose.Schema(
         slug: {
             type: String,
             required: [true, 'Product slug is required'],
-            unique: true,
             lowercase: true,
             trim: true,
         },
@@ -150,17 +149,85 @@ productSchema.virtual('inStock').get(function () {
     return this.stock > 0;
 });
 
+productSchema.index({ vendor: 1, slug: 1 }, { unique: true });
 productSchema.index({ name: 'text', description: 'text', tags: 'text' });
 productSchema.index({ approvalStatus: 1, isDeleted: 1, isActive: 1, category: 1 });
 productSchema.index({ vendor: 1, isDeleted: 1 });
 productSchema.index({ price: 1 });
 productSchema.index({ createdAt: -1 });
 
+const createReferenceValidationError = (doc, path, message, value) => {
+    const error = new mongoose.Error.ValidationError(doc);
+    error.addError(
+        path,
+        new mongoose.Error.ValidatorError({
+            path,
+            message,
+            value,
+        })
+    );
+    error.statusCode = 400;
+    return error;
+};
+
 // Generate slug from product name when missing.
 productSchema.pre('validate', function () {
     if (!this.slug && this.name) {
         this.slug = slugify(this.name);
     }
+});
+
+/**
+ * Validates that the selected category is active and that the product owner
+ * matches the associated VendorProfile user.
+ */
+productSchema.methods.validateReferences = async function () {
+    const Category = mongoose.model('Category');
+    const VendorProfile = mongoose.model('VendorProfile');
+
+    if (this.isNew || this.isModified('category')) {
+        const category = await Category.findById(this.category);
+        if (!category) {
+            throw createReferenceValidationError(
+                this,
+                'category',
+                'Selected category does not exist',
+                this.category
+            );
+        }
+        if (!category.isActive) {
+            throw createReferenceValidationError(
+                this,
+                'category',
+                'Selected category is not active',
+                this.category
+            );
+        }
+    }
+
+    if (this.isNew || this.isModified('vendor') || this.isModified('owner')) {
+        const vendorProfile = await VendorProfile.findById(this.vendor);
+        if (!vendorProfile) {
+            throw createReferenceValidationError(
+                this,
+                'vendor',
+                'Associated vendor profile does not exist',
+                this.vendor
+            );
+        }
+        if (vendorProfile.user.toString() !== this.owner.toString()) {
+            throw createReferenceValidationError(
+                this,
+                'owner',
+                'Product owner must match the associated vendor profile user',
+                this.owner
+            );
+        }
+    }
+};
+
+productSchema.pre('save', async function () {
+    await this.validateReferences();
 });
 
 const Product = mongoose.model('Product', productSchema);

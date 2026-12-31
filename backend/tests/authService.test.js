@@ -2,6 +2,7 @@ const { test, afterEach, mock } = require('node:test');
 const assert = require('node:assert/strict');
 const jwt = require('jsonwebtoken');
 const User = require('../src/models/User');
+const VendorProfile = require('../src/models/VendorProfile');
 const authService = require('../src/services/authService');
 
 process.env.JWT_SECRET =
@@ -65,8 +66,10 @@ test('Customer registration rejects duplicate email', async () => {
     );
 });
 
-test('Vendor registration creates a pending vendor account', async () => {
+test('Vendor registration creates a pending vendor account and VendorProfile', async () => {
     const vendor = createMockUser({
+        name: 'Vendor User',
+        email: 'vendor@example.com',
         role: 'vendor',
         vendorStatus: 'pending',
     });
@@ -79,6 +82,21 @@ test('Vendor registration creates a pending vendor account', async () => {
         return vendor;
     });
 
+    mock.method(VendorProfile, 'create', async (data) => {
+        assert.equal(data.user, vendor._id);
+        assert.equal(data.storeName, "Vendor User's Store");
+        assert.equal(data.contactEmail, 'vendor@example.com');
+        assert.equal(data.status, 'pending');
+        return {
+            _id: 'profile123',
+            user: data.user,
+            storeName: data.storeName,
+            slug: 'vendor-users-store',
+            contactEmail: data.contactEmail,
+            status: data.status,
+        };
+    });
+
     const result = await authService.registerVendor({
         name: 'Vendor User',
         email: 'vendor@example.com',
@@ -87,8 +105,43 @@ test('Vendor registration creates a pending vendor account', async () => {
 
     assert.equal(result.user.role, 'vendor');
     assert.equal(result.user.vendorStatus, 'pending');
+    assert.equal(result.vendorProfile.id, 'profile123');
+    assert.equal(result.vendorProfile.storeName, "Vendor User's Store");
+    assert.equal(result.vendorProfile.status, 'pending');
     assert.match(result.message, /admin approval/i);
     assert.equal(result.token, undefined);
+});
+
+test('Vendor registration uses provided store details and rolls back user on profile failure', async () => {
+    const vendor = createMockUser({
+        role: 'vendor',
+        vendorStatus: 'pending',
+    });
+
+    mock.method(User, 'findOne', async () => null);
+    mock.method(User, 'create', async () => vendor);
+
+    let deletedFilter = null;
+    mock.method(User, 'deleteOne', async (filter) => {
+        deletedFilter = filter;
+        return { deletedCount: 1 };
+    });
+
+    mock.method(VendorProfile, 'create', async () => {
+        throw new Error('Duplicate store slug');
+    });
+
+    await assert.rejects(
+        authService.registerVendor({
+            name: 'Vendor User',
+            email: 'vendor@example.com',
+            password: 'Password123',
+            storeName: 'Acme Store',
+        }),
+        { message: 'Duplicate store slug' }
+    );
+
+    assert.deepEqual(deletedFilter, { _id: vendor._id });
 });
 
 test('Login accepts valid customer credentials', async () => {
