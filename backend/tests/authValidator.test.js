@@ -2,6 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const {
     registerSchema,
+    vendorRegisterSchema,
     loginSchema,
 } = require('../src/validators/authValidator');
 
@@ -75,4 +76,28 @@ test('Login rejects an empty password', () => {
     });
 
     assert.equal(result.success, false);
+});
+
+test('Vendor registration accepts minimal fields and optional store details', () => {
+    const minimal = vendorRegisterSchema.safeParse({
+        body: {
+            name: 'Vendor User',
+            email: 'vendor@example.com',
+            password: 'StrongPass123',
+        },
+    });
+    assert.equal(minimal.success, true);
+
+    const withStore = vendorRegisterSchema.safeParse({
+        body: {
+            name: 'Vendor User',
+            email: 'vendor@example.com',
+            password: 'StrongPass123',
+            storeName: 'Acme Goods',
+            contactEmail: 'STORE@EXAMPLE.COM',
+        },
+    });
+    assert.equal(withStore.success, true);
+    assert.equal(withStore.data.body.storeName, 'Acme Goods');
+    assert.equal(withStore.data.body.contactEmail, 'store@example.com');
 });

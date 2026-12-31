@@ -5,6 +5,7 @@ const validate = require('../middlewares/validate');
 
 const {
     registerSchema,
+    vendorRegisterSchema,
     loginSchema,
 } = require('../validators/authValidator');
 
@@ -20,7 +21,7 @@ router.post(
 // Vendor registration
 router.post(
     '/register/vendor',
-    validate(registerSchema),
+    validate(vendorRegisterSchema),
     authController.registerVendor
 );
 

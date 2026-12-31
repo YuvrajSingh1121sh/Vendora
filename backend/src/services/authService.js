@@ -1,5 +1,6 @@
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
+const VendorProfile = require('../models/VendorProfile');
 const generateToken = (user) => {
     if (!process.env.JWT_SECRET) {
         throw new Error('JWT_SECRET is not configured');
@@ -49,7 +50,25 @@ const registerCustomer = async ({ name, email, password }) => {
     };
 };
 
-const registerVendor = async ({ name, email, password }) => {
+const formatVendorProfile = (profile) => ({
+    id: profile._id,
+    user: profile.user,
+    storeName: profile.storeName,
+    slug: profile.slug,
+    contactEmail: profile.contactEmail,
+    status: profile.status,
+});
+
+const registerVendor = async ({
+    name,
+    email,
+    password,
+    storeName,
+    description,
+    contactEmail,
+    contactPhone,
+    businessLicense,
+}) => {
     const existingUser = await User.findOne({ email });
 
     if (existingUser) {
@@ -66,8 +85,25 @@ const registerVendor = async ({ name, email, password }) => {
         vendorStatus: 'pending',
     });
 
+    let vendorProfile;
+    try {
+        vendorProfile = await VendorProfile.create({
+            user: user._id,
+            storeName: storeName || `${name}'s Store`,
+            contactEmail: contactEmail || email,
+            description: description || '',
+            contactPhone: contactPhone || '',
+            businessLicense: businessLicense || '',
+            status: 'pending',
+        });
+    } catch (error) {
+        await User.deleteOne({ _id: user._id });
+        throw error;
+    }
+
     return {
         user: formatUser(user),
+        vendorProfile: formatVendorProfile(vendorProfile),
         message: 'Vendor registration submitted. Await admin approval before logging in.',
     };
 };

@@ -26,6 +26,7 @@ const registerVendor = async (req, res, next) => {
             message: result.message,
             data: {
                 user: result.user,
+                vendorProfile: result.vendorProfile,
             },
         });
     } catch (error) {
