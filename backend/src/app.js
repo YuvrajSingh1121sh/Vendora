@@ -1,6 +1,7 @@
 const express = require('express');
 const cors = require('cors');
 const authRoutes = require('./routes/authRoutes');
+const uploadRoutes = require('./routes/uploadRoutes');
 const errorHandler = require('./middlewares/errorHandler');
 const app = express();
 
@@ -30,6 +31,9 @@ app.get('/api/health', (req, res) => {
 
 // Authentication routes
 app.use('/api/auth', authRoutes);
+
+// Upload routes
+app.use('/api/uploads', uploadRoutes);
 
 // Handle unknown routes
 app.use((req, res, next) => {
