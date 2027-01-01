@@ -7,11 +7,13 @@ import Products from "./pages/Products";
 import ProductDetails from "./pages/ProductDetails";
 import Cart from "./pages/Cart";
 import Checkout from "./pages/Checkout";
+import Wishlist from "./pages/Wishlist";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 
 function App() {
   const [cart, setCart] = useState([]);
+  const [wishlist, setWishlist] = useState([]);
 
   const addToCart = (product) => {
     setCart((prev) => {
@@ -29,15 +31,30 @@ function App() {
     setCart((prev) => prev.filter((item) => item.id !== id));
   };
 
+  const toggleWishlist = (product) => {
+    setWishlist((prev) => {
+      const found = prev.find((item) => item.id === product.id);
+      if (found) {
+        return prev.filter((item) => item.id !== product.id);
+      }
+      return [...prev, product];
+    });
+  };
+
+  const removeFromWishlist = (id) => {
+    setWishlist((prev) => prev.filter((item) => item.id !== id));
+  };
+
   return (
     <>
-      <Navbar cartCount={cart.length} />
+      <Navbar cartCount={cart.length} wishlistCount={wishlist.length} />
       <Routes>
-        <Route path="/" element={<Home addToCart={addToCart} />} />
-        <Route path="/products" element={<Products addToCart={addToCart} />} />
-        <Route path="/product/:id" element={<ProductDetails addToCart={addToCart} />} />
+        <Route path="/" element={<Home addToCart={addToCart} wishlist={wishlist} toggleWishlist={toggleWishlist} />} />
+        <Route path="/products" element={<Products addToCart={addToCart} wishlist={wishlist} toggleWishlist={toggleWishlist} />} />
+        <Route path="/product/:id" element={<ProductDetails addToCart={addToCart} wishlist={wishlist} toggleWishlist={toggleWishlist} />} />
         <Route path="/cart" element={<Cart cart={cart} removeFromCart={removeFromCart} />} />
         <Route path="/checkout" element={<Checkout cart={cart} />} />
+        <Route path="/wishlist" element={<Wishlist wishlist={wishlist} removeFromWishlist={removeFromWishlist} addToCart={addToCart} />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
       </Routes>

@@ -1,7 +1,9 @@
 import { Link } from 'react-router-dom'
 import { products } from '../data/products'
 
-function Products({ addToCart }) {
+function Products({ addToCart, wishlist = [], toggleWishlist }) {
+  const isWishlisted = (id) => wishlist.some((item) => item.id === id)
+
   return (
     <div style={{padding:'30px'}}>
       <h1 style={{marginBottom:'20px'}}>Products</h1>
@@ -20,6 +22,12 @@ function Products({ addToCart }) {
                 <span style={{textDecoration:'line-through', color:'#aaa'}}>₹{product.old}</span>{' '}
                 <span style={{color:'#16a34a'}}>{product.rating} ★</span>
               </p>
+              <button
+                onClick={() => toggleWishlist(product)}
+                style={{width:'100%', background:'white', color: isWishlisted(product.id) ? 'red' : '#222', padding:'9px', borderRadius:'25px', border:'1px solid #ddd', marginBottom:'8px', cursor:'pointer'}}
+              >
+                {isWishlisted(product.id) ? '♥ Wishlisted' : '♡ Add to Wishlist'}
+              </button>
               <button onClick={() => addToCart(product)} style={{width:'100%', background:'#222', color:'white', padding:'11px', borderRadius:'25px'}}>Add to Cart</button>
             </div>
           </div>

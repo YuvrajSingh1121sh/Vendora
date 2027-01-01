@@ -1,7 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 
-function Navbar({ cartCount }) {
+function Navbar({ cartCount, wishlistCount = 0 }) {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
 
@@ -15,6 +15,7 @@ function Navbar({ cartCount }) {
       <Link to="/" style={{color:'#222', textDecoration:'none', fontWeight:'bold', fontSize:'22px'}}>Vendora</Link>
       <Link to="/products" style={{color:'#555', textDecoration:'none'}}>Products</Link>
       <Link to="/cart" style={{color:'#555', textDecoration:'none'}}>Cart ({cartCount})</Link>
+      <Link to="/wishlist" style={{color:'#555', textDecoration:'none'}}>Wishlist ({wishlistCount})</Link>
       {user ? (
         <>
           <span style={{color:'#555'}}>{user.email}</span>
