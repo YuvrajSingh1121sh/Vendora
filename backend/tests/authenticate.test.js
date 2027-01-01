@@ -11,6 +11,8 @@ afterEach(() => {
     mock.restoreAll();
 });
 
+const TEST_USER_ID = '507f1f77bcf86cd799439011';
+
 const createResponse = () => ({
     statusCode: 200,
     body: null,
@@ -29,7 +31,7 @@ const createResponse = () => ({
 const createToken = (overrides = {}, options = {}) => {
     return jwt.sign(
         {
-            id: 'user123',
+            id: TEST_USER_ID,
             role: 'customer',
             ...overrides,
         },
@@ -39,7 +41,7 @@ const createToken = (overrides = {}, options = {}) => {
 };
 
 const createUser = (overrides = {}) => ({
-    _id: 'user123',
+    _id: TEST_USER_ID,
     name: 'Test User',
     email: 'test@example.com',
     role: 'customer',
@@ -67,7 +69,7 @@ test('Authenticate accepts a valid JWT token', async () => {
     });
 
     assert.equal(nextCalled, true);
-    assert.equal(req.user.id, 'user123');
+    assert.equal(req.user.id, TEST_USER_ID);
     assert.equal(req.user.role, 'customer');
 });
 

@@ -20,6 +20,41 @@ const registerSchema = z.object({
     }),
 });
 
+const vendorRegisterSchema = z.object({
+    body: registerSchema.shape.body.extend({
+        storeName: z
+            .string()
+            .trim()
+            .min(2, 'Store name must contain at least 2 characters')
+            .max(100, 'Store name cannot exceed 100 characters')
+            .optional(),
+
+        description: z
+            .string()
+            .trim()
+            .max(1000, 'Description cannot exceed 1000 characters')
+            .optional(),
+
+        contactEmail: z
+            .string()
+            .trim()
+            .email('Please provide a valid contact email address')
+            .transform((value) => value.toLowerCase())
+            .optional(),
+
+        contactPhone: z
+            .string()
+            .trim()
+            .max(30, 'Contact phone cannot exceed 30 characters')
+            .optional(),
+
+        businessLicense: z
+            .string()
+            .trim()
+            .optional(),
+    }),
+});
+
 const loginSchema = z.object({
     body: z.object({
         email: z
@@ -36,5 +71,6 @@ const loginSchema = z.object({
 
 module.exports = {
     registerSchema,
+    vendorRegisterSchema,
     loginSchema,
 };

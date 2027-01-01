@@ -26,6 +26,7 @@ const registerVendor = async (req, res, next) => {
             message: result.message,
             data: {
                 user: result.user,
+                vendorProfile: result.vendorProfile,
             },
         });
     } catch (error) {
@@ -49,8 +50,20 @@ const login = async (req, res, next) => {
     }
 };
 
+// Get currently authenticated user's profile.
+const getMe = async (req, res) => {
+    res.status(200).json({
+        success: true,
+        message: 'User profile fetched successfully',
+        data: {
+            user: req.user,
+        },
+    });
+};
+
 module.exports = {
     registerCustomer,
     registerVendor,
     login,
+    getMe,
 };
