@@ -1,6 +1,7 @@
 const express = require('express');
 const cors = require('cors');
 const authRoutes = require('./routes/authRoutes');
+const vendorRoutes = require('./routes/vendorRoutes');
 const uploadRoutes = require('./routes/uploadRoutes');
 const errorHandler = require('./middlewares/errorHandler');
 const app = express();
@@ -31,6 +32,9 @@ app.get('/api/health', (req, res) => {
 
 // Authentication routes
 app.use('/api/auth', authRoutes);
+
+// Vendor profile & application workflow routes
+app.use('/api/vendors', vendorRoutes);
 
 // Upload routes
 app.use('/api/uploads', uploadRoutes);
