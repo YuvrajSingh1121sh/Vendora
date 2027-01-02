@@ -1,3 +1,4 @@
+const mongoose = require('mongoose');
 const User = require('../models/User');
 const VendorProfile = require('../models/VendorProfile');
 const slugify = require('../utils/slugify');
@@ -54,7 +55,25 @@ const updateMyProfile = async (userId, updates) => {
         };
     }
 
-    await profile.save();
+    try {
+        await profile.save();
+    } catch (error) {
+        if (error.code === 11000) {
+            const isSlugConflict =
+                Boolean(error.keyPattern?.slug) ||
+                Boolean(error.keyValue?.slug) ||
+                /slug/i.test(error.message || '');
+
+            throw createHttpError(
+                isSlugConflict
+                    ? 'A store with this name already exists. Please choose a different store name.'
+                    : 'Store profile conflicts with an existing record.',
+                409
+            );
+        }
+        throw error;
+    }
+
     return profile;
 };
 
@@ -96,31 +115,42 @@ const getApplicationById = async (profileId) => {
 };
 
 const reviewApplication = async (profileId, adminId, targetStatus, rejectionReason = '') => {
-    const profile = await VendorProfile.findById(profileId);
+    const session = await mongoose.startSession();
+    let updatedProfile;
 
-    if (!profile) {
-        throw createHttpError('Vendor application not found', 404);
+    try {
+        await session.withTransaction(async () => {
+            const profile = await VendorProfile.findById(profileId).session(session);
+
+            if (!profile) {
+                throw createHttpError('Vendor application not found', 404);
+            }
+
+            if (profile.status === targetStatus) {
+                throw createHttpError(`Vendor application is already ${targetStatus}`, 400);
+            }
+
+            const user = await User.findById(profile.user).session(session);
+            if (!user) {
+                throw createHttpError('Associated vendor user not found', 404);
+            }
+
+            profile.status = targetStatus;
+            profile.rejectionReason = targetStatus === 'rejected' ? rejectionReason : '';
+            profile.reviewedBy = adminId;
+            profile.reviewedAt = new Date();
+            await profile.save({ session });
+
+            user.vendorStatus = targetStatus;
+            await user.save({ session });
+
+            updatedProfile = profile;
+        });
+    } finally {
+        await session.endSession();
     }
 
-    if (profile.status === targetStatus) {
-        throw createHttpError(`Vendor application is already ${targetStatus}`, 400);
-    }
-
-    const user = await User.findById(profile.user);
-    if (!user) {
-        throw createHttpError('Associated vendor user not found', 404);
-    }
-
-    profile.status = targetStatus;
-    profile.rejectionReason = targetStatus === 'rejected' ? rejectionReason : '';
-    profile.reviewedBy = adminId;
-    profile.reviewedAt = new Date();
-    await profile.save();
-
-    user.vendorStatus = targetStatus;
-    await user.save();
-
-    return profile;
+    return updatedProfile;
 };
 
 const approveApplication = async (profileId, adminId) =>
