@@ -1,6 +1,8 @@
 const express = require('express');
 const authController = require('../controllers/authController');
+const authenticate = require('../middlewares/authenticate');
 const validate = require('../middlewares/validate');
+
 const {
     registerSchema,
     vendorRegisterSchema,
@@ -28,6 +30,13 @@ router.post(
     '/login',
     validate(loginSchema),
     authController.login
+);
+
+// Get authenticated user's profile
+router.get(
+    '/me',
+    authenticate,
+    authController.getMe
 );
 
 module.exports = router;
